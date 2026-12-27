@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Last of the Ash</title>
+<title>The Last of Us — Boston Quarantine Zone</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090a0c;font-family:Georgia,'Times New Roman',serif;color:#eee}.hidden{display:none!important}
 #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -17,9 +17,9 @@
 </style>
 </head><body>
 <div id="game"><div id="vignette"></div><div id="hurt"></div><div id="crosshair"></div>
-<div id="hud" class="hidden"><div id="top"><div><div class="tag">Ashfall · 03:12</div><div class="stat">HEALTH</div><div class="bar"><div id="hpbar" class="fill"></div></div></div><div id="bossName"><div class="tag">The Pale Last</div><div class="bossbar"><div id="bossbar"></div></div></div></div><div id="weapon"><div class="tag">Seraph Pistol</div><div class="ammo"><span id="ammo">12</span> / <span id="reserve">72</span></div></div><div id="health"><div class="heart">+ <span id="hptext">100</span></div></div><div id="msg"></div></div>
-<div id="menu"><div class="panel"><div class="eyebrow">A first-person tale</div><div class="title">Last of<br>the Ash</div><div class="subtitle">The dead bells have begun ringing. Enter the ruined cathedral and end the Pale Last's vigil.</div><button id="start">Enter the cathedral</button><div class="controls">WASD to move · Mouse to aim · Click to fire · R to reload · Shift to sprint</div></div></div>
-<div id="win" class="hidden"><div class="panel"><div class="eyebrow">The last bell falls silent</div><div class="title">Vigil ended</div><button id="again">Walk again</button></div></div><div id="dead" class="hidden"><div class="panel"><div class="eyebrow">Ash claims another</div><div class="title">Fallen</div><button id="retry">Rise again</button></div></div>
+<div id="hud" class="hidden"><div id="top"><div><div class="tag">Boston QZ · 06:42</div><div class="stat">HEALTH</div><div class="bar"><div id="hpbar" class="fill"></div></div></div><div id="bossName"><div class="tag">Bloater</div><div class="bossbar"><div id="bossbar"></div></div></div></div><div id="weapon"><div class="tag">9mm Pistol</div><div class="ammo"><span id="ammo">12</span> / <span id="reserve">72</span></div></div><div id="health"><div class="heart">♥ <span id="hptext">100</span></div></div><div id="msg"></div></div>
+<div id="menu"><div class="panel"><div class="eyebrow">A First-Person Survival Tale</div><div class="title">THE LAST<br>OF US</div><div class="subtitle">Twenty years after the outbreak, Boston's quarantine zone is falling. Get to the subway, save Ellie, and survive the infected.</div><button id="start">Enter quarantine zone</button><div class="controls">WASD to move · Mouse to aim · Click to fire · R to reload · Shift to sprint</div></div></div>
+<div id="win" class="hidden"><div class="panel"><div class="eyebrow">The tunnel is secure</div><div class="title">You survived</div><button id="again">Return to Boston</button></div></div><div id="dead" class="hidden"><div class="panel"><div class="eyebrow">You didn't make it</div><div class="title">Infected</div><button id="retry">Try again</button></div></div>
 <div id="touch"><div id="stick" class="stick"><div id="knob" class="knob"></div></div><div id="fire" class="touchbtn">FIRE</div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -30,26 +30,25 @@ let player={x:0,z:14,y:1.7,rotX:0,rotY:Math.PI};let walls=[],enemies=[],bullets=
 function mat(c,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:.05,emissive:e?c:0x000000,emissiveIntensity:e})}
 function init(){
 renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ReinhardToneMapping;game.prepend(renderer.domElement);
-scene=new THREE.Scene();scene.background=new THREE.Color(0x11151a);scene.fog=new THREE.FogExp2(0x11151a,.012);camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,300);camera.rotation.order='YXZ';
-scene.add(new THREE.HemisphereLight(0xc3d0d8,.15,.9));const moon=new THREE.DirectionalLight(0xb7c6d4,1.7);moon.position.set(-25,35,-15);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);const red=new THREE.PointLight(0x7e1616,2.5,20);red.position.set(0,3,-27);scene.add(red);
+scene=new THREE.Scene();scene.background=new THREE.Color(0x66705e);scene.fog=new THREE.FogExp2(0x66705e,.012);camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,300);camera.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xbfc6b3,.4,.8));const sun=new THREE.DirectionalLight(0xffe7bd,1.9);sun.position.set(-20,35,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);const red=new THREE.PointLight(0xff5a27,2.2,18);red.position.set(0,3,-27);scene.add(red);
 buildWorld();clock=new THREE.Clock();window.addEventListener('resize',resize);document.addEventListener('mousemove',mouse);document.addEventListener('mousedown',e=>{if(started&&e.target===renderer.domElement)shoot()});document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload()});document.addEventListener('keyup',e=>keys[e.code]=false);touchSetup();animate();}
 function box(x,y,z,w,h,d,c,solid=true){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);if(solid)walls.push({x,z,w,d});return m}
 function buildWorld(){
-let floor=new THREE.Mesh(new THREE.PlaneGeometry(80,100),mat(0x24272a));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-// cathedral nave
-box(0,.8,-8,44,1.6,1,0x17191a);box(-22,4,-10,1,8,60,0x151719);box(22,4,-10,1,8,60,0x151719);box(-17,4,-39,9,8,1,0x151719);box(17,4,-39,9,8,1,0x151719);box(0,4,-41,4,8,1,0x151719);
-for(let i=-5;i<=5;i+=2){if(i%4===0){let p=box(i*3,3,-13,1,6,1,0x252729);box(i*3,5.2,-13,2.2,.35,2.2,0x313236);}}
-for(let i=-35;i<=25;i+=8){box(-19.5,1.5,i,5,3,5,0x111315);box(19.5,1.5,i,5,3,5,0x111315)}
-// central aisle markers
-for(let i=-32;i<10;i+=5){let r=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,1.2),mat(0x292a28));r.position.set(i%10===0?-8:8,.02,i);scene.add(r)}
-// altar and boss
-box(0,1.5,-31,10,.12,5,0x24262a);box(-5,2,-31,1,4,2,0x303236);box(5,2,-31,1,4,2,0x303236);createBoss();
-// torches
+let floor=new THREE.Mesh(new THREE.PlaneGeometry(80,100),mat(0x34392f));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// abandoned Boston street
+box(-22,4,-10,1,8,60,0x4b4b40);box(22,4,-10,1,8,60,0x4b4b40);box(-17,5,-39,9,10,1,0x55584a);box(17,5,-39,9,10,1,0x55584a);box(0,5,-41,4,10,1,0x474a40);
+// barricades and wrecked cars
+for(let i=-30;i<=20;i+=10){box(i%20===0?-16:16,1,i,5,2,3,0x4d5145);box(i%20===0?16:-16,1.2,i+4,6,1.2,3,0x34382f)}
+for(let i=-35;i<25;i+=8){let r=new THREE.Mesh(new THREE.BoxGeometry(1.8,.06,7),mat(0x777963));r.position.set(i%16===0?-7:7,.025,i);scene.add(r)}
+// subway gate and checkpoint
+box(0,1.5,-31,10,.12,5,0x30352d);box(-5,2.5,-31,.8,5,1,0x5b5c4f);box(5,2.5,-31,.8,5,1,0x5b5c4f);createBoss();
+// emergency lights and overgrown debris
 for(let i=-28;i<18;i+=10){createTorch(-20.5,i);createTorch(20.5,i)}
 // fog wisps
 for(let i=0;i<35;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.35+Math.random(),8,6),new THREE.MeshBasicMaterial({color:0x5a6468,transparent:true,opacity:.12}));m.position.set((Math.random()-0.5)*38,Math.random()*5-1,(Math.random()-0.5)*70);scene.add(m);particles.push(m)}}
 function createTorch(x,z){const a=new THREE.PointLight(0xd06f32,1.4,9);a.position.set(x,3,z);scene.add(a);let f=new THREE.Mesh(new THREE.ConeGeometry(.12,.5,6),new THREE.MeshBasicMaterial({color:0xffaa55}));f.position.set(x,3,z);scene.add(f)}
-function createBoss(){boss=new THREE.Group();const robe=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.8,4.6,10),mat(0x25262a));robe.position.y=2.3;robe.castShadow=true;boss.add(robe);const head=new THREE.Mesh(new THREE.SphereGeometry(.7,16,12),mat(0xc6c1b3));head.position.y=5.1;head.castShadow=true;boss.add(head);const veil=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.4,12),new THREE.MeshStandardMaterial({color:0xbcbcaf,roughness:.9,side:THREE.DoubleSide,transparent:true,opacity:.75}));veil.position.set(0,3.8,.1);boss.add(veil);boss.position.set(0,0,-30);boss.userData.nextShot=2;boss.userData.phase=0;scene.add(boss)}
+function createBoss(){boss=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.8,4.8,10),mat(0x6c563d));body.position.y=2.4;body.castShadow=true;boss.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.75,16,12),mat(0x9a8b62));head.position.y=5.1;head.castShadow=true;boss.add(head);const fungus=new THREE.Mesh(new THREE.ConeGeometry(1.15,2.4,12),new THREE.MeshStandardMaterial({color:0x6a4f28,roughness:.95}));fungus.position.set(.1,6.1,-.1);boss.add(fungus);boss.position.set(0,0,-30);boss.userData.nextShot=2;boss.userData.phase=0;scene.add(boss)}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function mouse(e){if(document.pointerLockElement===renderer.domElement&&started){player.rotY-=e.movementX*.0022;player.rotX-=e.movementY*.0022;player.rotX=Math.max(-1.35,Math.min(1.35,player.rotX))}}
 $('#start').onclick=()=>{started=true;$('#menu').class().remove;$('#menu').classList.add('hidden');$('#hud').classList.remove('hidden');if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()};
